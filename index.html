@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלון ומסמכים</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14313a;--mut:#5d7580;--bg:#eef5f4;--card:#fff;--line:#d3e2e1;--main:#0e6b6b;--main2:#0a4f50;--gold:#e8a92b;--ok:#2f9e6a;--bad:#c4533f;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Assistant,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+.top{background:linear-gradient(135deg,var(--main2),var(--main));color:#fff;padding:28px 20px 70px}
+.wrap{max-width:760px;margin:0 auto}
+.bsd{font-size:13px;opacity:.75;text-align:right}
+h1{margin:6px 0 8px;font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:-.5px}
+.lead{margin:0;font-size:18px;opacity:.92;max-width:34em}
+.time{display:inline-block;margin-top:14px;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:99px;font-size:15px}
+main{margin-top:-46px;padding:0 14px 120px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 14px 40px rgba(14,60,60,.13);padding:22px}
+.steps{display:flex;gap:8px;margin-bottom:6px}
+.stp{flex:1;text-align:center;font-size:14px;color:var(--mut);padding-bottom:8px;border-bottom:4px solid var(--line);transition:.3s}
+.stp.on{color:var(--main);font-weight:800;border-color:var(--main)}
+.stp.done{color:var(--ok);border-color:var(--ok)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 22px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--main),var(--gold));transition:width .5s}
+h2{margin:0 0 4px;font-size:24px}
+.sub{margin:0 0 18px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.full{grid-column:1/-1}
+label,.lab{font-weight:600;font-size:15px}
+input[type=text],input[type=tel],input[type=number],input[type=date],textarea{font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fbfdfd;color:var(--ink);width:100%;transition:.2s}
+input:focus,textarea:focus{outline:none;border-color:var(--main);box-shadow:0 0 0 4px rgba(14,107,107,.14)}
+.err{border-color:var(--bad)!important}
+.msg{color:var(--bad);font-size:13px;min-height:0}
+.yn{display:flex;gap:8px}
+.yn button{flex:1;font:inherit;padding:11px;border-radius:12px;border:2px solid var(--line);background:#fbfdfd;cursor:pointer;font-weight:600;color:var(--mut);transition:.2s}
+.yn button.sel{background:var(--main);border-color:var(--main);color:#fff;transform:scale(1.03)}
+.yn button:focus-visible,.btn:focus-visible,.drop:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sec{margin:26px 0 10px;padding-top:6px;font-weight:800;font-size:17px;color:var(--main2);display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:2px;background:var(--line)}
+.doc{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;transition:.25s;background:#fff}
+.doc.ok{border-color:var(--ok);background:#f2fbf6}
+.doc.miss{border-color:var(--gold);background:#fffaf0}
+.dh{display:flex;align-items:center;gap:10px}
+.num{min-width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--main2);display:grid;place-items:center;font-size:14px;font-weight:800}
+.doc.ok .num{background:var(--ok);color:#fff}
+.dt{font-weight:600;flex:1}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.drop{flex:1;min-width:180px;border:2px dashed var(--main);border-radius:12px;padding:12px;text-align:center;cursor:pointer;color:var(--main);font-weight:600;background:#f6fbfb;transition:.2s}
+.drop.over,.drop:hover{background:#dff1f0}
+.small{font:inherit;font-size:14px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--mut);font-weight:600}
+.small.on{border-color:var(--gold);background:var(--gold);color:#3a2900}
+.files{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.file img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+.file span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file b{cursor:pointer;color:var(--bad);padding:0 6px;font-size:18px}
+.alt{margin-top:8px;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.nav{position:fixed;inset:auto 0 0 0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.nav .wrap{display:flex;gap:10px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 22px;cursor:pointer;transition:.2s}
+.btn.p{flex:1;background:var(--main);color:#fff;font-size:18px}
+.btn.p:hover{background:var(--main2)}
+.btn.g{background:var(--bg);color:var(--main2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.sum{background:var(--bg);border-radius:14px;padding:14px 16px;margin:14px 0}
+.sum div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.sum div:last-child{border:0}
+.tag{font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px}
+.tag.ok{background:#d6f3e3;color:#13633f}.tag.miss{background:#fdeac2;color:#6b4800}
+.sendrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sendrow .btn{flex:1;min-width:150px}
+.big{text-align:center;padding:20px 0}
+.big .ico{font-size:64px}
+select{font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fbfdfd;color:var(--ink);width:100%}
+select:focus{outline:none;border-color:var(--main);box-shadow:0 0 0 4px rgba(14,107,107,.14)}
+.yn.wrap{flex-wrap:wrap}.yn.wrap button{min-width:110px}
+.grid .sec{grid-column:1/-1;margin:12px 0 0}
+.hint{background:#fff6dc;border-radius:12px;padding:10px 14px;font-size:15px;color:#6b4800}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pt{font-weight:800;color:var(--main2);font-size:18px}
+.pc label{font-size:14px;color:var(--mut)}
+.pc input{background:#fff;padding:10px 12px}
+.qs{display:flex;flex-direction:column}
+.q{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.q:last-child{border:0}
+.qt{font-weight:600;flex:1 1 220px}
+.q .yn{flex:0 1 auto;flex-wrap:wrap;gap:6px}
+.q .yn button{flex:0 0 auto;padding:8px 16px;border-radius:99px;font-size:15px}
+.q .yn button.sel{transform:none}
+.q.sub2{background:var(--bg);border-radius:12px;border:0;padding:10px 14px;margin:2px 0 6px}
+.q.sub2 input,.q.sub2 textarea{background:#fff;flex:1 1 220px}
+.q .yn.mini{gap:4px;flex-wrap:nowrap}.yn.wrap.mini button,.mini button{min-width:0!important;width:29px;height:29px;padding:0!important;font-size:14px!important;font-weight:700;border-width:1.5px;text-align:center;line-height:1;display:grid;place-items:center}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font:inherit;font-size:20px;font-weight:800;color:var(--main);cursor:pointer}
+.stepper button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stepper input{width:54px!important;text-align:center;padding:8px!important;font-weight:800}
+.cond:not(.hide){animation:rv .25s ease}
+@keyframes rv{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:560px){.pair{grid-template-columns:1fr}}
+.ph{border-top:5px solid #3b82a0}.pw{border-top:5px solid #c4607f}.pl{border-top:5px solid var(--gold);margin-top:12px}
+.ph .pt{color:#2a6379}.pw .pt{color:#a2405e}.pc label b{color:var(--ink)}
+.pc .pair{gap:10px}
+.withunk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.withunk input{flex:1 1 130px;width:auto}
+.withunk .msg{flex-basis:100%}
+input:disabled{opacity:.5;background:#e8eeee!important}
+.hide{display:none!important}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.8}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}body{font-size:16px}.card{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="bsd">בס״ד</div>
+<h1>כמה מסמכים, וסיימנו</h1>
+<p class="lead">שלושה צעדים קצרים: פרטים בסיסיים, העלאת המסמכים, ושליחה. מה שחסר? מסמנים ״חסר״ וממשיכים — אין צורך לעצור.</p>
+<span class="time">⏱ בערך 5 דקות · הנתונים נשמרים אוטומטית</span>
+</div></header>
+
+<main><div class="wrap">
+<div class="card" id="app">
+<p class="sub hide" id="hello" style="font-weight:600;color:var(--main2)"></p>
+<div class="steps" id="steps"><div class="stp">פרטים</div><div class="stp">מסמכים</div><div class="stp">שליחה</div></div>
+<div class="bar"><i id="bar"></i></div>
+
+<!-- שלב 1 -->
+<section id="s0">
+<h2>נתחיל בפרטים</h2><p class="sub">שמות ומספרי זהות, ואחר כך כמה שאלות של לחיצה אחת.</p>
+<input id="date" type="hidden">
+<div class="pair"><div class="pc ph"><div class="pt">הבעל</div>
+<div class="f"><label for="hName">שם פרטי</label><input id="hName" type="text" autocomplete="off"><div class="msg"></div></div>
+<div class="f"><label for="hLast">שם משפחה <b>בתעודת זהות</b></label><input id="hLast" type="text" autocomplete="off"><div class="msg"></div></div>
+<div class="f"><label for="hTz">מספר זהות (9 ספרות)</label><input id="hTz" type="tel" inputmode="numeric" maxlength="9"><div class="msg"></div></div></div><div class="pc pw"><div class="pt">האישה</div>
+<div class="f"><label for="wName">שם פרטי</label><input id="wName" type="text" autocomplete="off"><div class="msg"></div></div>
+<div class="f"><label for="wLast">שם משפחה <b>בתעודת זהות</b></label><input id="wLast" type="text" autocomplete="off"><div class="msg"></div></div>
+<div class="f"><label for="wTz">מספר זהות (9 ספרות)</label><input id="wTz" type="tel" inputmode="numeric" maxlength="9"><div class="msg"></div></div></div></div>
+<div class="pc pl"><div class="pt">🏠 המשכיר</div>
+<div class="pair">
+<div class="f"><label for="lName">שם המשכיר</label><div class="withunk"><input id="lName" type="text" autocomplete="off"><button type="button" class="small unk" data-for="lName">לא יודע</button></div></div>
+<div class="f"><label for="lTz">מספר זהות המשכיר (9 ספרות)</label><div class="withunk"><input id="lTz" type="tel" inputmode="numeric" maxlength="9"><button type="button" class="small unk" data-for="lTz">לא יודע</button><div class="msg"></div></div></div>
+</div></div>
+<div class="sec">שאלות מהירות</div>
+<div class="qs">
+<div class="q"><div class="qt">חברת טיפול</div><div class="yn " data-k="company" data-opts="מילגם|אלונים|מעוף|לא יודע"></div></div>
+<div class="q"><div class="qt">מס׳ ילדים</div><div class="stepper"><button type="button" data-d="-1" aria-label="פחות">−</button><input id="kids" type="text" readonly placeholder="0" aria-label="מס׳ ילדים"><button type="button" data-d="1" aria-label="יותר">+</button></div></div>
+<div class="q"><div class="qt">האם הגשת כבר פעם בקשה לסיוע בשכר דירה?</div><div class="yn " data-k="used" data-opts="כן|לא|עבר לחקירה|סורב"></div></div>
+<div class="q sub2 cond hide" data-if="used=כן|עבר לחקירה|סורב"><div class="qt" style="font-weight:400">את המסמכים שהוגשו מעלים בשלב הבא.</div></div>
+<div class="q sub2 cond hide" data-if="used=סורב"><label class="qt" for="reason">מה הסיבה?</label><textarea id="reason" rows="2"></textarea></div>
+<div class="q"><div class="qt">בעל עובד</div><div class="yn " data-k="husbandWorks"></div></div>
+<div class="q"><div class="qt">אישה עובדת</div><div class="yn " data-k="wifeWorks"></div></div>
+<div class="q"><div class="qt">דירה בבניה</div><div class="yn " data-k="building"></div></div>
+<div class="q sub2 cond hide" data-if="building=לא"><div class="qt" style="font-weight:400">בקרוב הרבה ...</div></div>
+<div class="q sub2 cond hide" data-if="building=כן"><label class="qt" for="buildDate">תאריך אכלוס</label><input id="buildDate" type="date"></div>
+<div class="q"><div class="qt">האם האישה בהריון?</div><div class="yn " data-k="preg"></div></div>
+<div class="q sub2 cond hide" data-if="preg=כן"><div class="qt" style="flex:0 0 auto">איזה חודש?</div><div class="yn wrap mini" data-k="pregMonths" data-opts="1|2|3|4|5|6|7|8|9"></div></div>
+<div class="q"><div class="qt">האם הייתה לידה ב-10 החודשים האחרונים?</div><div class="yn " data-k="birth"></div></div>
+<div class="q sub2 cond hide" data-if="birth=כן"><label class="qt" for="birthDate">תאריך הלידה האחרונה</label><input id="birthDate" type="date"></div>
+<div class="q"><div class="qt">האם אתם מקבלים קצבה מביטוח לאומי או דמי אבטלה או כל קצבה אחרת?</div><div class="yn " data-k="benefits"></div></div>
+<div class="q sub2 cond hide" data-if="benefits=כן"><div class="qt" style="flex:1 1 100%">איזו קצבה? (אפשר לבחור כמה)</div><div class="yn wrap" id="benefitChips"></div><div id="benefitSubWrap" class="hide" style="flex:1 1 100%"><div class="qt" style="font-weight:400;font-size:14px;margin-bottom:6px">קצבת נכות עבור:</div><div class="yn wrap" id="benefitSub"></div></div><input class="hide" id="benefitText" type="text" placeholder="אחר / פירוט — אפשר לכתוב כאן" aria-label="אחר או פירוט" style="flex:1 1 100%"></div>
+</div>
+</section>
+
+<!-- שלב 2 -->
+<section id="s1" class="hide">
+<h2>מסמכים נדרשים</h2><p class="sub">מעלים ישירות מהמחשב. אין מסמך? ״חסר״ וממשיכים.</p>
+<div id="docs"></div>
+<div class="f full" style="margin-top:18px"><label for="notes">הערות</label><textarea id="notes" rows="3"></textarea></div>
+</section>
+
+<!-- שלב 3 -->
+<section id="s2" class="hide">
+<h2>הכול מוכן לשליחה</h2><p class="sub">סקירה אחרונה, ושולחים.</p>
+<div class="sum" id="sum"></div>
+<div class="sendrow">
+<button class="btn p" id="send">שלח את הכול</button>
+</div>
+<div id="fallback" class="hide">
+<p class="sub" style="margin-top:14px">אפשר גם לשלוח כך (את הקבצים מצרפים בהודעה):</p>
+<div class="sendrow">
+<button class="btn g" id="wa">וואטסאפ</button>
+<button class="btn g" id="mail">מייל</button>
+<button class="btn g" id="dl">הורדת סיכום</button>
+</div></div>
+<div id="done" class="hide big"><div class="ico">🎉</div><h2>תודה, קיבלנו!</h2><p class="sub">הכול נשלח. ניצור קשר אם יידרש עוד משהו.</p><p class="sub">נזכרתם במשהו או השגתם מסמך שחסר? חוזרים לעמוד הזה, מעדכנים ושולחים שוב.</p><button class="btn g" id="again" type="button">עדכון פרטים או הוספת מסמכים</button></div>
+</section>
+</div></div></main>
+
+<div class="nav"><div class="wrap">
+<button class="btn g hide" id="back">חזרה</button>
+<button class="btn p" id="next">המשך</button>
+</div></div>
+
+<script>
+/* ===== הגדרות ===== */
+// כתובת ה-Web App של Google Apps Script (מסתיימת ב-/exec). ראו הוראות בקובץ README
+const API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+const SEND_EMAIL = "";      // לשליחה חלופית בלבד, אם השליחה הרגילה נכשלה
+const SEND_WHATSAPP = "";   // מספר בפורמט בינלאומי, למשל 9725XXXXXXXX
+// קישורי הורדה לטפסים הריקים של אלונים (מספר מסמך: כתובת קובץ). ריק = כפתור ההורדה לא יוצג
+const DOC_LINKS = {3:"", 4:"", 5:""};
+const MAX_TOTAL_MB = 35;    // גודל כולל מרבי לשליחה אחת
+/* =================== */
+
+const DOCS=[
+ {id:1,t:"ת.ז. של הבעל והאישה כולל ספח",hint:"ספחים מעודכנים, שכתוב בהם שאתם נשואים ומספר הילדים"},
+ {id:2,t:"צילום צ׳ק או אישור ניהול חשבון"},
+ {id:3,t:"הצהרת הכנסה",dl:true,when:s=>s.company==="אלונים"},
+ {id:4,t:"חידוש",dl:true,when:s=>s.company==="אלונים"},
+ {id:5,t:"התחייבות",dl:true,when:s=>s.company==="אלונים"},
+ {id:6,t:"חוזה שכירות"},
+ {id:8,t:"מעמד לא עובד"},
+ {id:10,t:"6 תלושים אחרונים",alt:true},
+ {id:"prev",t:"המסמכים שהוגשו",sec:"הגיש פעם",when:s=>["כן","עבר לחקירה","סורב"].includes(s.used)},
+ {id:11,t:"אישור דמי לידה",sec:"אחרי לידה",when:s=>s.birth==="כן"},
+ {id:16,t:"אישור הריון",sec:"הריון",when:s=>s.preg==="כן"},
+ {id:14,t:"אישור מעסיק",sec:"תיקי ועדה",when:s=>s.committee==="כן"},
+ {id:15,t:"מכתב בקשה",sec:"תיקי ועדה",when:s=>s.committee==="כן"},
+ {id:"12a",n:12,t:"חוזה רכישה — 4 הדפים הראשונים",sec:"בעלי דירה בבניה",when:s=>s.building==="כן"},
+ {id:"12b",n:12,t:"חוזה רכישה — 4 הדפים האחרונים",sec:"בעלי דירה בבניה",when:s=>s.building==="כן"},
+ {id:13,t:"צפי אכלוס",sec:"בעלי דירה בבניה",when:s=>s.building==="כן"}
+];
+const KEY="sheelon_v1";
+const $=s=>document.querySelector(s);
+let S={},docs={},step=0;
+
+// שחזור שמירה אוטומטית
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+const FIELDS=["hName","hLast","hTz","wName","wLast","wTz","date","kids","lName","lTz","reason","birthDate","buildDate","benefitText","notes"];
+FIELDS.forEach(f=>{const el=$("#"+f);if(S[f])el.value=S[f];el.addEventListener("input",()=>{S[f]=el.value;save();prog()})});
+document.querySelectorAll(".stepper button").forEach(b=>b.onclick=()=>{const k=$("#kids");k.value=Math.max(0,Math.min(30,(+k.value||0)+(+b.dataset.d)));k.dispatchEvent(new Event("input"))});
+document.querySelectorAll(".unk").forEach(b=>{const id=b.dataset.for,el=$("#"+id),k=id+"Unk";
+ const apply=()=>{b.classList.toggle("on",!!S[k]);el.disabled=!!S[k];if(S[k]){el.value="";S[id]="";el.classList.remove("err");const m=el.parentNode.querySelector(".msg");if(m)m.textContent=""}};
+ b.onclick=()=>{S[k]=!S[k];save();apply();prog()};apply()});
+if(!S.date){S.date=new Date().toISOString().slice(0,10);$("#date").value=S.date}
+const fullName=(a,b)=>((S[a]||"")+" "+(S[b]||"")).trim();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+// כפתורי בחירה
+document.querySelectorAll(".yn[data-k]").forEach(box=>{
+ const k=box.dataset.k;
+ (box.dataset.opts?box.dataset.opts.split("|"):["כן","לא"]).forEach(v=>{const b=document.createElement("button");b.type="button";b.textContent=v;
+  if(S[k]===v)b.classList.add("sel");
+  b.onclick=()=>{S[k]=v;save();box.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));cond();prog()};
+  box.appendChild(b)})
+});
+function cond(){document.querySelectorAll(".cond").forEach(c=>{const [k,vs]=c.dataset.if.split("=");c.classList.toggle("hide",!vs.split("|").includes(S[k]))})}
+cond();
+const BT=["אבטלה","קצבת נכות","אחר"],BS=["קצבה להורים","קצבה לילד"];
+if(!Array.isArray(S.benefitTypes))S.benefitTypes=[];
+function benefitUI(){const t=S.benefitTypes;
+ $("#benefitSubWrap").classList.toggle("hide",!t.includes("קצבת נכות"));
+ $("#benefitText").classList.toggle("hide",!t.includes("אחר"));
+ document.querySelectorAll("#benefitChips button,#benefitSub button").forEach(b=>b.classList.toggle("sel",t.includes(b.textContent)))}
+function mkChips(list,box){list.forEach(v=>{const b=document.createElement("button");b.type="button";b.textContent=v;
+ b.onclick=()=>{const a=S.benefitTypes,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);
+  if(!a.includes("קצבת נכות"))S.benefitTypes=a.filter(x=>!BS.includes(x));
+  save();benefitUI()};box.appendChild(b)})}
+mkChips(BT,$("#benefitChips"));mkChips(BS,$("#benefitSub"));benefitUI();
+
+// ת.ז. – בדיקת ספרת ביקורת
+const validTz=v=>/^\d{9}$/.test(v);
+["hTz","wTz","lTz"].forEach(id=>$("#"+id).addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"")}));
+
+function mark(el,bad,text){el.classList.toggle("err",bad);const m=el.parentNode.querySelector(".msg");if(m)m.textContent=bad?text:""}
+function validate0(){
+ let first=null;
+ [["hName","נא למלא שם פרטי"],["hLast","נא למלא שם משפחה"],["wName","נא למלא שם פרטי"],["wLast","נא למלא שם משפחה"]].forEach(([id,m])=>{const el=$("#"+id);const bad=el.value.trim().length<2;mark(el,bad,m);if(bad&&!first)first=el});
+ ["hTz","wTz"].forEach(id=>{const el=$("#"+id);const bad=!validTz(el.value);mark(el,bad,"מספר זהות חייב להכיל 9 ספרות");if(bad&&!first)first=el});
+ const lt=$("#lTz");
+ if(!S.lTzUnk&&lt.value&&!validTz(lt.value)){mark(lt,true,"מספר זהות חייב להכיל 9 ספרות");if(!first)first=lt}else mark(lt,false,"");
+ if(first){first.focus();return false}
+ if(S.used==="סורב"&&!$("#reason").value.trim()){toast("נא לכתוב מה הסיבה");$("#reason").focus();return false}
+ return true;
+}
+
+// ===== מסמכים =====
+function visible(){const st={...S,preg:S.preg,committee:S.committee};return DOCS.filter(d=>!d.when||d.when(st))}
+function renderDocs(){
+ const box=$("#docs");box.innerHTML="";
+ let last="";
+ // בוררים לתוספות
+ const extra=document.createElement("div");extra.className="sum";
+ extra.innerHTML='<div><span>יש תיק ועדה</span><span class="yn" data-x="committee" style="width:150px"></span></div>';
+ box.appendChild(extra);
+ extra.querySelectorAll(".yn").forEach(b=>{const k=b.dataset.x;["כן","לא"].forEach(v=>{const x=document.createElement("button");x.type="button";x.textContent=v;if(S[k]===v)x.classList.add("sel");x.onclick=()=>{S[k]=v;save();renderDocs();prog()};b.appendChild(x)})});
+ visible().forEach(d=>{
+  if(d.sec&&d.sec!==last){const h=document.createElement("div");h.className="sec";h.textContent=d.sec;box.appendChild(h)}
+  last=d.sec||"";
+  const st=docs[d.id]||(docs[d.id]={files:[],missing:!!(S.docMiss||{})[d.id]});const prev=(S.sentDocs||{})[d.id]||0;
+  const el=document.createElement("div");el.className="doc"+(st.files.length||prev?" ok":st.missing?" miss":"");
+  el.innerHTML=`<div class="dh"><div class="num">${st.files.length||prev?"✓":(num(d)||"•")}</div><div class="dt">${d.t}${prev?`<div style="font-size:13px;color:var(--ok);font-weight:400">נשלחו כבר ${prev} קבצים — אפשר להוסיף עוד</div>`:""}</div></div>
+  ${d.hint?`<div class="hint" style="margin-top:8px">${d.hint}</div>`:""}${d.dl?`<div class="hint" style="margin-top:8px">מורידים את הטופס, ממלאים ומעלים כאן.</div>`:""}
+  <div class="acts">${d.dl&&DOC_LINKS[d.id]?`<a class="small" style="text-decoration:none;display:inline-flex;align-items:center" href="${DOC_LINKS[d.id]}" download target="_blank" rel="noopener">⬇ הורדת הטופס</a>`:""}<div class="drop" tabindex="0" role="button">＋ העלאת קובץ או צילום</div>
+  ${prev?"":`<button type="button" class="small ${st.missing&&!st.files.length?"on":""}">חסר</button>`}</div>
+  <input type="file" class="hide" multiple accept="image/*,application/pdf" ${/Android|iPhone|iPad/i.test(navigator.userAgent)?"":""}>
+  <div class="files"></div>`;
+  if(d.alt){const a=document.createElement("label");a.className="alt";a.innerHTML=`<input type="checkbox" ${st.alt?"checked":""}> אין תלושים — מצרף אישור אבטלה או קצבה אחרת`;a.querySelector("input").onchange=e=>{st.alt=e.target.checked};el.appendChild(a)}
+  const inp=el.querySelector("input[type=file]"),drop=el.querySelector(".drop");
+  const add=fl=>{[...fl].forEach(f=>{if(f.size>15*1024*1024){toast("הקובץ ״"+f.name+"״ גדול מ־15MB");return}st.files.push(f)});st.missing=false;renderDocs();prog()};
+  drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
+  inp.onchange=()=>add(inp.files);
+  ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+  drop.addEventListener("drop",e=>add(e.dataTransfer.files));
+  const mb=el.querySelector("button.small");if(mb)mb.onclick=()=>{if(st.files.length)return;st.missing=!st.missing;S.docMiss=S.docMiss||{};S.docMiss[d.id]=st.missing;save();renderDocs();prog()};
+  const fl=el.querySelector(".files");
+  st.files.forEach((f,i)=>{const r=document.createElement("div");r.className="file";
+   if(f.type.startsWith("image/")){const im=document.createElement("img");im.src=URL.createObjectURL(f);r.appendChild(im)}else r.insertAdjacentHTML("beforeend","<span style='flex:0'>📄</span>");
+   const sp=document.createElement("span");sp.textContent=f.name;r.appendChild(sp);
+   const x=document.createElement("b");x.textContent="×";x.title="הסרה";x.onclick=()=>{st.files.splice(i,1);renderDocs();prog()};r.appendChild(x);fl.appendChild(r)});
+  box.appendChild(el);
+ });
+}
+const num=d=>d.n||(typeof d.id==="number"?d.id:"");
+const lab=d=>num(d)?num(d)+") ":"";
+const done=d=>{const s=docs[d.id];return (S.sentDocs||{})[d.id]||(s&&(s.files.length||s.missing))};
+
+// ===== התקדמות וניווט =====
+function prog(){
+ const need=["hName","hLast","hTz","wName","wLast","wTz"].filter(k=>S[k]&&S[k].trim()).length;
+ const yn=["used","husbandWorks","wifeWorks","building","preg","birth","benefits"].filter(k=>S[k]).length;
+ const d=visible();const dd=d.filter(done).length;
+ const p=(need/6*20)+(yn/7*10)+(dd/d.length*60)+(step===2?10:0);
+ $("#bar").style.width=Math.min(100,p)+"%";
+}
+function show(n){
+ step=n;
+ [0,1,2].forEach(i=>$("#s"+i).classList.toggle("hide",i!==n));
+ document.querySelectorAll(".stp").forEach((e,i)=>{e.classList.toggle("on",i===n);e.classList.toggle("done",i<n)});
+ $("#back").classList.toggle("hide",n===0);
+ $("#next").classList.toggle("hide",n===2);
+ $("#next").textContent=n===1?"לסיכום":"המשך";
+ if(n===1)renderDocs();
+ if(n===2)summary();
+ prog();window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#next").onclick=()=>{
+ if(step===0&&!validate0())return;
+ if(step===1){const miss=visible().filter(d=>!done(d));if(miss.length){toast("נשארו "+miss.length+" מסמכים — להעלות או לסמן ״חסר״");return}}
+ show(step+1)};
+$("#back").onclick=()=>show(step-1);
+
+function summary(){
+ const v=visible();let h=`<div><b>הבעל</b><span>${esc(fullName("hName","hLast"))} · ${esc(S.hTz||"")}</span></div><div><b>האישה</b><span>${esc(fullName("wName","wLast"))} · ${esc(S.wTz||"")}</span></div>`;
+ v.forEach(d=>{const s=docs[d.id];h+=`<div><span>${lab(d)}${d.t}</span>${s.files.length?`<span class="tag ok">${s.files.length} קבצים</span>`:(S.sentDocs||{})[d.id]?`<span class="tag ok">נשלח קודם</span>`:`<span class="tag miss">חסר</span>`}</div>`});
+ $("#sum").innerHTML=h;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function text(){
+ const v=visible();let t=`שאלון · ${S.date||""}\n`;
+ t+=`הבעל: ${fullName("hName","hLast")} · מ.ז. ${S.hTz||""}\nהאישה: ${fullName("wName","wLast")} · מ.ז. ${S.wTz||""}\n`;
+ t+=`המשכיר: ${S.lNameUnk?"לא יודע":(S.lName||"—")} · מ.ז. ${S.lTzUnk?"לא יודע":(S.lTz||"—")}\n`;
+ const f=[["מס׳ ילדים",S.kids],["חברת טיפול",S.company],["הגיש בקשה לסיוע בשכר דירה",S.used],["סיבה",S.used==="סורב"?S.reason:""],["בעל עובד",S.husbandWorks],["אישה עובדת",S.wifeWorks],["דירה בבניה",S.building==="כן"?"כן — תאריך אכלוס "+(S.buildDate||"?"):S.building],["האישה בהריון",S.preg==="כן"?"כן — חודש "+(S.pregMonths||"?"):S.preg],["לידה ב-10 החודשים האחרונים",S.birth==="כן"?"כן — תאריך "+(S.birthDate||"?"):S.birth],["קצבה מביטוח לאומי / דמי אבטלה / קצבה אחרת",S.benefits==="כן"?"כן — "+[(S.benefitTypes||[]).join(", "),(S.benefitTypes||[]).includes("אחר")?S.benefitText:""].filter(Boolean).join(" · "):S.benefits]];
+ f.forEach(([k,x])=>{if(x)t+=`${k}: ${x}\n`});
+ t+="\nמסמכים:\n";v.forEach(d=>{const s=docs[d.id];const pv=(S.sentDocs||{})[d.id];t+=`${lab(d)}${d.t}: ${s.files.length?"מצורף ("+s.files.length+")"+(pv?" + נשלחו קודם "+pv:""):pv?"נשלח קודם ("+pv+")":"חסר"}${s.alt?" · אבטלה/קצבה אחרת":""}\n`});
+ if(S.notes)t+=`\nהערות: ${S.notes}\n`;return t;
+}
+
+// ===== שליחה =====
+function finish(){
+ $("#done").classList.remove("hide");$("#send").classList.add("hide");$("#fallback").classList.add("hide");
+ visible().forEach(d=>{const n=docs[d.id].files.length;if(n){S.sentDocs=S.sentDocs||{};S.sentDocs[d.id]=(S.sentDocs[d.id]||0)+n}docs[d.id].files=[]});S.sentAt=new Date().toLocaleDateString("he-IL");save();
+ $("#bar").style.width="100%";
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const c=["#0e6b6b","#e8a92b","#2f9e6a","#7fc8c2"];
+  for(let i=0;i<60;i++){const e=document.createElement("i");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%4];e.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}}
+ $(".nav").classList.add("hide");
+}
+// הקטנת תמונות גדולות לפני שליחה (חוסך זמן העלאה, נשאר קריא)
+function shrink(f){return new Promise(res=>{
+ if(!f.type.startsWith("image/")||f.size<1.2*1024*1024||/gif|svg/.test(f.type))return res(f);
+ const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const m=2200,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  c.toBlob(b=>{URL.revokeObjectURL(u);res(b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):f)},"image/jpeg",.85)};
+ im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u})}
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+$("#send").onclick=async()=>{
+ const b=$("#send");b.disabled=true;b.textContent="מכין קבצים…";
+ try{
+  const files=[];let total=0;
+  for(const d of visible()){for(const f0 of docs[d.id].files){const f=await shrink(f0);total+=f.size;
+   files.push({doc:lab(d)+d.t,name:f.name,type:f.type||"application/octet-stream",data:await b64(f)})}}
+  if(total>MAX_TOTAL_MB*1024*1024){b.disabled=false;b.textContent="שלח את הכול";toast("הקבצים גדולים מדי יחד ("+Math.round(total/1048576)+"MB). נסו להסיר או לצלם מחדש קבצים גדולים");return}
+  b.textContent="שולח… (זה יכול לקחת דקה)";
+  const body=JSON.stringify({summary:text(),husband:fullName("hName","hLast"),wife:fullName("wName","wLast"),hTz:S.hTz||"",wTz:S.wTz||"",files});
+  const r=await fetch(API_URL,{method:"POST",body,headers:{"Content-Type":"text/plain;charset=utf-8"}});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"");
+  finish();
+ }catch(e){b.disabled=false;b.textContent="שלח את הכול";toast("השליחה נכשלה"+(e&&e.message?" ("+e.message+")":"")+". נסו שוב, או השתמשו בשליחה החלופית");$("#fallback").classList.remove("hide")}
+};
+$("#wa").onclick=()=>{window.open("https://wa.me/"+SEND_WHATSAPP+"?text="+encodeURIComponent(text()),"_blank");setTimeout(finish,600)};
+$("#mail").onclick=()=>{location.href="mailto:"+SEND_EMAIL+"?subject="+encodeURIComponent("שאלון — "+fullName("hLast","hName"))+"&body="+encodeURIComponent(text());setTimeout(finish,600)};
+$("#again").onclick=()=>{$("#done").classList.add("hide");$("#send").classList.remove("hide");$("#send").disabled=false;$("#send").textContent="שלח את הכול";$(".nav").classList.remove("hide");show(0)};
+$("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text()],{type:"text/plain;charset=utf-8"}));a.download="שאלון.txt";a.click()};
+
+function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","alert");t.style.cssText="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#14313a;color:#fff;padding:12px 20px;border-radius:12px;z-index:100;max-width:90vw;text-align:center";document.body.appendChild(t)}
+ t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3200)}
+
+if(S.sentAt){$("#hello").textContent="השאלון שלכם נשלח ב-"+S.sentAt+". אפשר לעדכן פרטים או להוסיף מסמכים ולשלוח שוב — נקבל טופס מעודכן.";$("#hello").classList.remove("hide")}
+show(0);
+</script>
+</body>
+</html>
